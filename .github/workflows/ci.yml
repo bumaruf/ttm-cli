@@ -1,7 +1,18 @@
 name: ci
+# A bare `push` would run every PR commit twice, and the second macOS job is
+# what kept getting cancelled waiting for a runner.
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a PR supersedes the run in progress; main always finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   lint:
