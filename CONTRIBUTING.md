@@ -54,7 +54,7 @@ squinting at hex.
 
 Themes live in two places:
 
-- `themes/core/` — the ~10 themes embedded in the binary. Curated by the
+- `themes/core/` — the 30 themes embedded in the binary. Curated by the
   maintainer and closed to PRs: this is the catalogue that has to work
   offline, on first use, with no network at all, so it stays small and
   deliberate.
@@ -113,7 +113,7 @@ export interface Backend {
 
 `detect` must only return `true` when it is *certain* — over SSH or inside an
 embedded terminal, detection is legitimately ambiguous, and the registry
-(`src/registry.ts`) is built to fail loudly with `--backend <id>` as the way
+(`src/backends/registry.ts`) is built to fail loudly with `--backend <id>` as the way
 out rather than guess. Never make `detect` more permissive to "fix" an
 ambiguous case.
 
@@ -123,16 +123,16 @@ rewrite a user-owned config wholesale.** Config files like `alacritty.toml` or
 separate file of its own (a `ttm-theme.*` file, a Windows Terminal fragment, an
 iTerm2 dynamic profile) and, at most, adds a single import/include line to the
 user's config — once, idempotently, with a backup taken first via
-`src/config-file.ts`'s `addImport`. If a backend can't find a safe place to
+`src/platform/config-file.ts`. If a backend can't find a safe place to
 write that one line (or, for Windows Terminal's JSONC `settings.json`, the one
 key it needs to change), it must throw a clear error instead of guessing where
-to put it. `src/alacritty.ts` is the canonical example of this pattern; also
-look at `src/windows-terminal.ts` for the JSONC surgical-edit case, which never
+to put it. `src/backends/alacritty.ts` is the canonical example of this pattern; also
+look at `src/backends/windows-terminal.ts` for the JSONC surgical-edit case, which never
 does a JSON.parse/stringify round-trip (that silently deletes comments).
 
 All I/O — commands (`Run`), filesystem (`Fs`), environment (`Env`) — is
 injected, so a backend's tests never touch the real system. Use
-`createMemoryFs` from `src/fs.ts` for file-based backends.
+`createMemoryFs` from `src/platform/fs.ts` for file-based backends.
 
 A new backend should not require changes anywhere else — not to the picker, the
 live-preview logic, or the theme format. If you find yourself needing to touch

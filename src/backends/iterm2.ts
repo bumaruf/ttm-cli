@@ -1,4 +1,4 @@
-// src/iterm2.ts
+// src/backends/iterm2.ts
 
 import type { Theme } from "../core/theme";
 import type { Fs } from "../platform/fs";

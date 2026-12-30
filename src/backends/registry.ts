@@ -1,4 +1,4 @@
-// src/registry.ts
+// src/backends/registry.ts
 import type { Backend, Env } from "./backend";
 
 export function selectBackend(

@@ -15,12 +15,12 @@ that deserve scrutiny:
 
 - **It writes escape sequences to your terminal.** Terminal escape sequences are
   a real injection vector — a crafted string reaching the terminal unescaped can
-  do more than change colors. `src/osc.ts` validates every color before emitting
+  do more than change colors. `src/core/osc.ts` validates every color before emitting
   it, precisely so a malformed or hostile theme file cannot break out of the
   sequence it belongs to. A way around that validation is a vulnerability.
 
 - **It writes to dconf**, changing GNOME Terminal profiles. Values are quoted as
-  GVariant literals in `src/gnome.ts`. A theme name or color that escapes that
+  GVariant literals in `src/backends/gnome.ts`. A theme name or color that escapes that
   quoting and injects into the command is a vulnerability.
 
 If you find a theme file — or any input — that reaches either of those without

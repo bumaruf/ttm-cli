@@ -1,4 +1,4 @@
-// src/gnome.ts
+// src/backends/gnome.ts
 
 import type { Theme } from "../core/theme";
 import type { Backend, Run } from "./backend";

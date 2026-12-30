@@ -1,4 +1,4 @@
-// src/config-file.ts
+// src/platform/config-file.ts
 import type { Fs } from "./fs";
 
 export interface ImportPlan {

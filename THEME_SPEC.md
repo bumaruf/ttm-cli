@@ -57,7 +57,7 @@ same order (bright black, bright red, …, bright white).
   colors fall below 3:1 in themes millions of people use — Gruvbox's red scores
   2.69, Solarized's green 2.79. A rule that rejects Gruvbox, Nord and Dracula is
   not protecting anyone.
-- **Structure.** The file must parse (see `src/theme.ts`): `name`, valid
+- **Structure.** The file must parse (see `src/core/theme.ts`): `name`, valid
   `background`/`foreground`, and a `palette` of exactly 16 colors.
 - **Provenance.** `source` must be an `https://` or `http://` URL. `license`
   must be present. `author` and `contributor` must each be a handle starting
