@@ -171,3 +171,24 @@ test("force ignores a fresh cache", async () => {
   expect(called).toBe(true);
   expect(result.source).toBe("network");
 });
+
+test("a network that never answers falls back to the stale cache", async () => {
+  const fs = createMemoryFs({
+    [INDEX]: body,
+    [META]: JSON.stringify({ etag: 'W/"abc"', fetchedAt: NOW - 48 * HOUR }),
+  });
+  const stalled = (_url: string, init?: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      const signal = init?.signal;
+      signal?.addEventListener("abort", () => reject(signal.reason));
+    });
+
+  const result = await fetchCatalogue(fs, stalled, ENV, {
+    now: NOW,
+    timeoutMs: 10,
+  });
+
+  expect(result.source).toBe("cache");
+  expect(result.themes.map((t) => t.name)).toEqual(["Nord"]);
+  expect(result.warning).toContain("could not reach");
+});
