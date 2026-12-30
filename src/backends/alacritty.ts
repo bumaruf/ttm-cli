@@ -1,11 +1,63 @@
 // src/alacritty.ts
 
 import type { Theme } from "../core/theme";
-import { addImport } from "../platform/config-file";
+import { editConfig, MARKER } from "../platform/config-file";
 import type { Fs } from "../platform/fs";
 import type { Backend, Env } from "./backend";
 
-const IMPORT_LINE = 'general.import = ["ttm-theme.toml"]';
+const THEME_FILE = "ttm-theme.toml";
+const IMPORT_LINE = `general.import = ["${THEME_FILE}"]`;
+
+/** Earlier versions appended this at the end, inside whatever table was open. */
+const MISPLACED = `\n# ${MARKER}\n${IMPORT_LINE}\n`;
+
+const GENERAL_HEADER = /^[ \t]*\[[ \t]*general[ \t]*\][^\r\n]*(?:\r?\n|$)/m;
+
+interface AlacrittyConfig {
+  import?: unknown;
+  general?: { import?: unknown };
+}
+
+function importsTheme(config: AlacrittyConfig): boolean {
+  const list = config.general?.import;
+  return Array.isArray(list) && list.includes(THEME_FILE);
+}
+
+/**
+ * Add our import where Alacritty will actually read it. TOML is positional: a
+ * dotted key belongs to the table above it, so the line has to go before every
+ * table, or inside the user's own [general].
+ */
+export function withThemeImport(source: string): string {
+  const parse = (toml: string) => Bun.TOML.parse(toml) as AlacrittyConfig;
+
+  if (importsTheme(parse(source))) return source;
+
+  const clean = source.replace(MISPLACED, "");
+  const config = parse(clean);
+
+  if (config.import !== undefined || config.general?.import !== undefined) {
+    throw new Error(
+      `alacritty.toml already has an import list — add "${THEME_FILE}" to it, then run ttm again`,
+    );
+  }
+
+  const updated = GENERAL_HEADER.test(clean)
+    ? clean.replace(
+        GENERAL_HEADER,
+        (header) =>
+          `${header.trimEnd()}\n# ${MARKER}\nimport = ["${THEME_FILE}"]\n`,
+      )
+    : `# ${MARKER}\n${IMPORT_LINE}\n\n${clean}`;
+
+  // Never write a config we have not proven Alacritty can read.
+  if (!importsTheme(parse(updated))) {
+    throw new Error(
+      `could not find a safe place in alacritty.toml — add ${IMPORT_LINE} at the top, then run ttm again`,
+    );
+  }
+  return updated;
+}
 
 /** The theme file the ttm owns and rewrites freely. */
 function renderThemeFile(theme: Theme): string {
@@ -80,11 +132,12 @@ export function createAlacrittyBackend(
         );
       }
 
+      // Their file: touched once, with a backup, and never again. It goes
+      // first because it can refuse, and then nothing should have changed.
+      await editConfig(fs, configPath, withThemeImport);
+
       // Our file: rewritten freely.
       await fs.writeFile(themePath, renderThemeFile(theme));
-
-      // Their file: touched once, with a backup, and never again.
-      await addImport(fs, { configPath, importLine: IMPORT_LINE });
     },
   };
 }
