@@ -1,4 +1,4 @@
-// src/windows-terminal.ts
+// src/backends/windows-terminal.ts
 
 import type { Theme } from "../core/theme";
 import type { Fs } from "../platform/fs";

@@ -1,4 +1,4 @@
-// src/kitty.ts
+// src/backends/kitty.ts
 
 import type { Theme } from "../core/theme";
 import { addImport } from "../platform/config-file";

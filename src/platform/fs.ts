@@ -1,4 +1,4 @@
-// src/fs.ts
+// src/platform/fs.ts
 import {
   copyFile,
   mkdir,

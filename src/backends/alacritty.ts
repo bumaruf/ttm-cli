@@ -1,4 +1,4 @@
-// src/alacritty.ts
+// src/backends/alacritty.ts
 
 import type { Theme } from "../core/theme";
 import { addImport } from "../platform/config-file";
