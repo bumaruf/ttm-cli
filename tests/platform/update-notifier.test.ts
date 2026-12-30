@@ -37,7 +37,9 @@ test("a compiled binary elsewhere is a downloaded release binary", () => {
 
 test("each channel yields its own update command", () => {
   expect(updateCommand("npm")).toContain("npm i -g @bumaruf/ttm-cli");
-  expect(updateCommand("deb")).toContain("apt");
+  expect(updateCommand("deb")).toContain(".deb");
+  expect(updateCommand("deb")).toContain("releases/latest");
+  expect(updateCommand("deb")).not.toContain("apt");
   expect(updateCommand("binary")).toContain("releases/latest");
 });
 
@@ -100,7 +102,7 @@ test("a cache with a non-string latest is silent, not a crash", async () => {
   expect(await readNotice(missingLatest, ENV, CTX)).toBeNull();
 });
 
-test("the deb channel shows the apt command", async () => {
+test("the deb channel points at the .deb download", async () => {
   const fs = createMemoryFs({
     [CACHE]: JSON.stringify({ checkedAt: 1, latest: "0.5.0" }),
   });
@@ -109,7 +111,7 @@ test("the deb channel shows the apt command", async () => {
     mainPath: "/$bunfs/root/cli.ts",
     execPath: "/usr/bin/ttm",
   };
-  expect(await readNotice(fs, ENV, deb)).toContain("apt");
+  expect(await readNotice(fs, ENV, deb)).toContain("latest .deb");
 });
 
 // Guards suppress everything.
