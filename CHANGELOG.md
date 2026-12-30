@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.1](https://github.com/bumaruf/ttm-cli/compare/v0.4.0...v0.4.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **alacritty:** put the import where Alacritty reads it ([#73](https://github.com/bumaruf/ttm-cli/issues/73)) ([2941d97](https://github.com/bumaruf/ttm-cli/commit/2941d979d49040e99ef532ad85a62ef099876654))
+* **catalogue:** time out instead of hanging on a stalled network ([#75](https://github.com/bumaruf/ttm-cli/issues/75)) ([5acd075](https://github.com/bumaruf/ttm-cli/commit/5acd075222f1f184ecf08f1dcf499393f51d852f))
+* point .deb users at the release download, not apt ([#76](https://github.com/bumaruf/ttm-cli/issues/76)) ([a1e2cb8](https://github.com/bumaruf/ttm-cli/commit/a1e2cb8c326be2328a721d6c2ebee9a136436ee7))
+* **windows-terminal:** allow re-applying the active theme ([#74](https://github.com/bumaruf/ttm-cli/issues/74)) ([2c0a199](https://github.com/bumaruf/ttm-cli/commit/2c0a1999762b240f0943d9f2752e1f6d74a21bfd))
+
 ## [0.4.0](https://github.com/bumaruf/ttm-cli/compare/v0.3.1...v0.4.0) (2026-07-15)
 
 
