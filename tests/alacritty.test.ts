@@ -93,3 +93,55 @@ test("apply fails loudly when there is no alacritty config", async () => {
   const backend = createAlacrittyBackend(createMemoryFs(), ENV, "linux");
   await expect(backend.apply(theme)).rejects.toThrow(/alacritty\.toml/);
 });
+
+const applyTo = async (source: string) => {
+  const fs = createMemoryFs({ [CONFIG]: source });
+  await createAlacrittyBackend(fs, ENV, "linux").apply(theme);
+  const after = fs.files()[CONFIG]!;
+  return { after, parsed: Bun.TOML.parse(after) as Record<string, unknown> };
+};
+
+// Appended at the end, the line became window.general.import: ignored.
+test("the import is a root key even when the config ends in a table", async () => {
+  const { parsed } = await applyTo(USER_CONFIG);
+  expect(parsed).toEqual({
+    general: { import: ["ttm-theme.toml"] },
+    window: { opacity: 0.95 },
+  });
+});
+
+test("the import joins an existing [general] table", async () => {
+  const { parsed } = await applyTo(
+    "[window]\nopacity = 0.95\n\n[general] # mine\nlive_config_reload = true\n",
+  );
+  expect(parsed).toEqual({
+    window: { opacity: 0.95 },
+    general: { import: ["ttm-theme.toml"], live_config_reload: true },
+  });
+});
+
+test("a line misplaced by an earlier ttm is moved, not duplicated", async () => {
+  const { after, parsed } = await applyTo(
+    `${USER_CONFIG}\n# added by ttm\ngeneral.import = ["ttm-theme.toml"]\n`,
+  );
+  expect(after.split("ttm-theme.toml").length - 1).toBe(1);
+  expect(parsed.general).toEqual({ import: ["ttm-theme.toml"] });
+  expect(parsed.window).toEqual({ opacity: 0.95 });
+});
+
+test("an existing import list is refused, and nothing is written", async () => {
+  for (const source of [
+    '[general]\nimport = ["mine.toml"]\n',
+    'import = ["mine.toml"]\n',
+  ]) {
+    const fs = createMemoryFs({ [CONFIG]: source });
+    const backend = createAlacrittyBackend(fs, ENV, "linux");
+    await expect(backend.apply(theme)).rejects.toThrow(/import list/);
+    expect(fs.files()).toEqual({ [CONFIG]: source });
+  }
+});
+
+test("a list that already has our file is left alone", async () => {
+  const source = '[general]\nimport = ["mine.toml", "ttm-theme.toml"]\n';
+  expect((await applyTo(source)).after).toBe(source);
+});
