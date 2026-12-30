@@ -95,3 +95,26 @@ test("apply fails loudly when settings.json is missing", async () => {
   const backend = createWindowsTerminalBackend(createMemoryFs(), ENV);
   await expect(backend.apply(theme)).rejects.toThrow(/settings\.json/);
 });
+
+test("re-applying the active theme succeeds and keeps the first backup", async () => {
+  const fs = createMemoryFs({ [SETTINGS]: USER_SETTINGS });
+  const backend = createWindowsTerminalBackend(fs, ENV);
+  await backend.apply(theme);
+  const once = fs.files();
+  await backend.apply(theme);
+  expect(fs.files()).toEqual(once);
+});
+
+test("a theme name with replacement patterns is written literally", async () => {
+  const fs = createMemoryFs({ [SETTINGS]: USER_SETTINGS });
+  const backend = createWindowsTerminalBackend(fs, ENV);
+  await backend.apply({ ...theme, name: "Cash $& $1" });
+  expect(await backend.current()).toBe("Cash $& $1");
+});
+
+test("apply refuses a settings.json with nowhere to put colorScheme", async () => {
+  const fs = createMemoryFs({ [SETTINGS]: "{}" });
+  const backend = createWindowsTerminalBackend(fs, ENV);
+  await expect(backend.apply(theme)).rejects.toThrow(/profiles\.defaults/);
+  expect(fs.files()[SETTINGS]).toBe("{}");
+});
