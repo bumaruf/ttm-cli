@@ -25,9 +25,10 @@ export function detectChannel(
 export function updateCommand(channel: Channel): string {
   switch (channel) {
     case "npm":
-      return `npm i -g ${NOTICE_PACKAGE}`;
+      return `run npm i -g ${NOTICE_PACKAGE}`;
     case "deb":
-      return "sudo apt update && sudo apt upgrade ttm";
+      // The .deb is a release asset, not an apt repository: apt can't see it.
+      return "download the latest .deb from github.com/bumaruf/ttm-cli/releases/latest";
     case "binary":
       return "download the latest from github.com/bumaruf/ttm-cli/releases/latest";
   }
@@ -77,7 +78,7 @@ export async function readNotice(
   }
 
   const channel = detectChannel(ctx.mainPath, ctx.execPath, ctx.platform);
-  return `${DIM}update available: ${ctx.runningVersion} → ${latest} · run ${updateCommand(channel)}${RESET}`;
+  return `${DIM}update available: ${ctx.runningVersion} → ${latest} · ${updateCommand(channel)}${RESET}`;
 }
 
 export type Fetch = (url: string) => Promise<Response>;

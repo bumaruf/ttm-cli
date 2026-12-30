@@ -169,7 +169,7 @@ Nothing else in the codebase needs to change — the picker, the live preview, a
 
 ### Updates
 
-`ttm` periodically checks for a new version in the background (throttled to once per 24 hours) and prints a one-line notice to let you know when an update is available. The notice includes the right command for how you installed it — `npm i -g @bumaruf/ttm-cli` if you used npm, a download link if you used the binary, or `sudo apt upgrade ttm` if you used the `.deb`. It never installs anything on its own.
+`ttm` periodically checks for a new version in the background (throttled to once per 24 hours) and prints a one-line notice to let you know when an update is available. The notice includes the right command for how you installed it — `npm i -g @bumaruf/ttm-cli` if you used npm, or a download link if you used the binary or the `.deb`. It never installs anything on its own.
 
 To disable the check, set `TTM_NO_UPDATE_CHECK=1` in your environment.
 
