@@ -94,22 +94,27 @@ export function createWindowsTerminalBackend(fs: Fs, env: Env): Backend {
       //    That file is JSONC — it has their comments. So we edit the text
       //    surgically instead of reserializing, and back it up first.
       const source = await fs.readFile(path);
-      await fs.copyFile(path, `${path}.ttm-backup`);
 
       const key = /"colorScheme"\s*:\s*"[^"]*"/;
-      const updated = key.test(source)
-        ? source.replace(key, `"colorScheme": "${theme.name}"`)
-        : source.replace(
-            /("defaults"\s*:\s*\{)/,
-            `$1\n      "colorScheme": "${theme.name}",`,
-          );
+      const anchor = /"defaults"\s*:\s*\{/;
+      const setting = `"colorScheme": ${JSON.stringify(theme.name)}`;
 
-      if (updated === source) {
+      // Replacer functions, not strings: a "$" in a theme name is literal.
+      let updated: string;
+      if (key.test(source)) {
+        updated = source.replace(key, () => setting);
+      } else if (anchor.test(source)) {
+        updated = source.replace(anchor, (m) => `${m}\n      ${setting},`);
+      } else {
         throw new Error(
           `could not find "profiles.defaults" in ${path} — refusing to guess where to write colorScheme`,
         );
       }
 
+      // Already selected: the fragment above is all there was to refresh.
+      if (updated === source) return;
+
+      await fs.copyFile(path, `${path}.ttm-backup`);
       await fs.writeFile(path, updated);
     },
   };
