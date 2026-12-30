@@ -11,6 +11,9 @@ export const CATALOGUE_URL = "https://bumaruf.github.io/ttm-cli/index.json";
 /** How long a cached catalogue is used without revalidating. */
 const TTL_MS = 24 * 60 * 60 * 1000;
 
+/** A stalled network must degrade to the cache, not hang startup. */
+const TIMEOUT_MS = 5_000;
+
 export interface RemoteResult {
   themes: Theme[];
   // "network"     — downloaded fresh content (HTTP 200)
@@ -36,7 +39,7 @@ export async function fetchCatalogue(
   fs: Fs,
   fetchFn: Fetch,
   env: Env,
-  opts: { force?: boolean; now?: number } = {},
+  opts: { force?: boolean; now?: number; timeoutMs?: number } = {},
 ): Promise<RemoteResult> {
   const now = opts.now ?? Date.now();
   const dir = cacheDir(env);
@@ -54,7 +57,10 @@ export async function fetchCatalogue(
     const headers: Record<string, string> = {};
     if (cached?.meta.etag) headers["If-None-Match"] = cached.meta.etag;
 
-    const response = await fetchFn(CATALOGUE_URL, { headers });
+    const response = await fetchFn(CATALOGUE_URL, {
+      headers,
+      signal: AbortSignal.timeout(opts.timeoutMs ?? TIMEOUT_MS),
+    });
 
     if (response.status === 304 && cached) {
       await writeMeta(fs, metaPath, { etag: cached.meta.etag, fetchedAt: now });
